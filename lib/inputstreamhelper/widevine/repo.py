@@ -75,7 +75,18 @@ def latest_widevine_available_from_repo(cdm_os, cdm_arch):
     text = http_post(url, data=json.dumps(payload).encode('utf-8'), headers=headers)
     text = text.lstrip(')]}\'')
     cdm_json = json.loads(text)
+
+    cdm['version'] = ""
+    cdm['url'] = ""
+    if cdm_json.get('response').get('apps')[0].get('updatecheck').get('status') == "noupdate":
+        return cdm
+
     cdm['version'] = cdm_json.get('response').get('apps')[0].get('updatecheck').get('nextversion')
+
+    if cdm['version'] is None:
+        cdm['version'] = ""
+        return cdm
+
     cdm_urls = cdm_json.get('response').get('apps')[0].get('updatecheck').get('pipelines')[0].get('operations')[0].get('urls')
     cdm['url'] = random.choice(cdm_urls).get('url')
     return cdm
